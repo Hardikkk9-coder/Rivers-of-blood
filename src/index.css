@@ -1,0 +1,794 @@
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Inter:wght@300;400;600&display=swap');
+
+:root {
+  --primary-red: #ff2200;
+  --dark-bg: #050505;
+  --glass-bg: rgba(10, 10, 10, 0.4);
+  --glass-border: rgba(255, 34, 0, 0.15);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body, html {
+  width: 100%;
+  min-height: 100vh;
+  background-color: var(--dark-bg);
+  color: white;
+  font-family: 'Inter', sans-serif;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+/* The 3D Canvas container is fixed to the background */
+.canvas-container {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 0;
+  pointer-events: none; /* Let clicks pass through transparent parts of UI */
+}
+
+/* We re-enable pointer events for the canvas itself so hover works */
+.canvas-container canvas {
+  pointer-events: auto;
+  display: block;
+}
+
+/* The scrollable UI overlay */
+.ui-overlay {
+  position: relative;
+  z-index: 10;
+  width: 100%;
+  pointer-events: none; /* Let clicks pass through to canvas by default */
+}
+
+/* Specific UI elements should block clicks from hitting canvas */
+.ui-element {
+  pointer-events: auto;
+}
+
+h1, h2, h3, .serif {
+  font-family: 'Cinzel', serif;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+::-webkit-scrollbar-track {
+  background: var(--dark-bg);
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 34, 0, 0.3);
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 34, 0, 0.6);
+}
+
+/* ========================================= */
+/* Seeker Experience Base Variables */
+/* ========================================= */
+:root {
+  --seeker-bg: #050505;
+  --variant-red: #ff2200;
+  --variant-water: #00e5ff;
+  --variant-lightning: #b100ff;
+}
+
+/* Base Seeker Container */
+.seeker-container {
+  position: relative;
+  width: 100%;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 5vh 2vw;
+  overflow: hidden;
+  transition: all 1.5s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Variants */
+.seeker-container.variant-blood {
+  --active-color: var(--variant-red);
+  --active-glow: rgba(255, 34, 0, 0.3);
+  --bg-gradient: radial-gradient(circle at center, rgba(30, 5, 5, 0.8) 0%, #000 70%);
+}
+.seeker-container.variant-water {
+  --active-color: var(--variant-water);
+  --active-glow: rgba(0, 229, 255, 0.3);
+  --bg-gradient: radial-gradient(circle at center, rgba(5, 15, 25, 0.8) 0%, #000 70%);
+}
+.seeker-container.variant-lightning {
+  --active-color: var(--variant-lightning);
+  --active-glow: rgba(177, 0, 255, 0.3);
+  --bg-gradient: radial-gradient(circle at center, rgba(15, 5, 25, 0.8) 0%, #000 70%);
+}
+
+.seeker-bg-layer {
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: var(--bg-gradient);
+  z-index: -1;
+  transition: background 1.5s ease-in-out;
+}
+
+/* Animations */
+@keyframes glitch {
+  0% { transform: translate(0); filter: hue-rotate(0deg); }
+  20% { transform: translate(-2px, 2px); filter: hue-rotate(90deg); }
+  40% { transform: translate(-2px, -2px); filter: hue-rotate(180deg); }
+  60% { transform: translate(2px, 2px); filter: hue-rotate(270deg); }
+  80% { transform: translate(2px, -2px); filter: hue-rotate(360deg); }
+  100% { transform: translate(0); filter: hue-rotate(0deg); }
+}
+
+.stage-corruption {
+  animation: glitch 0.1s cubic-bezier(.25, .46, .45, .94) both infinite;
+}
+.stage-fragmentation {
+  animation: glitch 0.05s both infinite;
+}
+
+/* Variant Ghost Card */
+.variant-ghost-card {
+  border-radius: 12px;
+  overflow: hidden;
+  transition: all 0.5s ease;
+  position: relative;
+}
+.variant-ghost-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  box-shadow: inset 0 0 20px transparent;
+  transition: all 0.5s ease;
+  pointer-events: none;
+  border-radius: 12px;
+}
+.variant-ghost-card:hover::after {
+  box-shadow: inset 0 0 40px var(--active-glow);
+}
+.variant-ghost-card.active::after {
+  box-shadow: inset 0 0 50px var(--active-glow);
+}
+
+/* Hexagonal Custom Button */
+.hex-btn {
+  background: transparent;
+  border: none;
+  color: #fff;
+  font-family: 'Cinzel', serif;
+  font-weight: bold;
+  letter-spacing: 0.2em;
+  padding: 1.5rem 5rem;
+  cursor: pointer;
+  transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 2;
+  text-shadow: 0 0 10px rgba(255, 34, 0, 0.5);
+}
+
+.hex-btn:hover {
+  text-shadow: 0 0 15px rgba(255, 34, 0, 1);
+}
+
+.hex-path {
+  transition: all 0.3s ease;
+}
+.hex-btn:hover .hex-path {
+  fill: rgba(255, 34, 0, 0.15);
+  stroke-width: 3;
+}
+
+.btn-glow-layer {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at center, rgba(255, 34, 0, 0.4) 0%, transparent 70%);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  z-index: 0;
+}
+
+.hex-btn:hover .btn-glow-layer {
+  opacity: 1;
+}
+
+.hex-btn.rgb-mode .hex-path {
+  animation: rgbGlow 2s linear infinite;
+}
+.hex-btn.rgb-mode .hex-diamond {
+  fill: #fff;
+  animation: rgbGlow 2s linear infinite;
+}
+
+.hex-btn.transitioning {
+  cursor: not-allowed;
+  animation: glitch 0.1s infinite;
+  color: #ff0000;
+}
+
+@keyframes rgbGlow {
+  0% { filter: hue-rotate(0deg); }
+  100% { filter: hue-rotate(360deg); }
+}
+
+/* Forbidden Ritual Button */
+.forbidden-btn {
+  background: transparent;
+  border: 1px solid rgba(255, 34, 0, 0.4);
+  color: #fff;
+  padding: 1rem 3rem;
+  font-family: 'Cinzel', serif;
+  letter-spacing: 0.3em;
+  font-size: 0.9rem;
+  cursor: pointer;
+  position: relative;
+  box-shadow: 0 0 20px rgba(255, 34, 0, 0.2);
+  transition: background-color 0.3s, box-shadow 0.3s, border-color 0.3s, text-shadow 0.3s, color 0.3s;
+  text-shadow: 0 0 10px rgba(255, 34, 0, 0.8);
+}
+
+.forbidden-btn:hover {
+  background: rgba(255, 34, 0, 0.1);
+  box-shadow: 0 0 40px rgba(255, 34, 0, 0.6);
+  border-color: rgba(255, 34, 0, 1);
+  text-shadow: 0 0 20px rgba(255, 34, 0, 1);
+}
+
+.forbidden-btn.vibrating {
+  animation: btnShake 0.1s infinite;
+  background: rgba(255, 34, 0, 0.3);
+  color: #ff0000;
+  border-color: #ff0000;
+  cursor: not-allowed;
+}
+
+@keyframes btnShake {
+  0% { transform: translate(2px, 1px) rotate(0deg); }
+  10% { transform: translate(-1px, -2px) rotate(-1deg); }
+  20% { transform: translate(-3px, 0px) rotate(1deg); }
+  30% { transform: translate(0px, 2px) rotate(0deg); }
+  40% { transform: translate(1px, -1px) rotate(1deg); }
+  50% { transform: translate(-1px, 2px) rotate(-1deg); }
+  60% { transform: translate(-3px, 1px) rotate(0deg); }
+  70% { transform: translate(2px, 1px) rotate(-1deg); }
+  80% { transform: translate(-1px, -1px) rotate(1deg); }
+  90% { transform: translate(2px, 2px) rotate(0deg); }
+  100% { transform: translate(1px, -2px) rotate(-1deg); }
+}
+
+/* ========================================= */
+/* Gallery Cinematic UI */
+/* ========================================= */
+
+.gallery-ui-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  pointer-events: none; /* Let mouse interact with canvas */
+  font-family: 'Inter', monospace;
+  color: #fff;
+  text-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+}
+
+.gallery-ui-overlay div {
+  pointer-events: none;
+}
+
+.gallery-chamber-container.variant-blood {
+  --ui-color: #ff2200;
+  --ui-glow: rgba(255, 34, 0, 0.8);
+}
+.gallery-chamber-container.variant-water {
+  --ui-color: #00e5ff;
+  --ui-glow: rgba(0, 229, 255, 0.8);
+}
+.gallery-chamber-container.variant-lightning {
+  --ui-color: #b100ff;
+  --ui-glow: rgba(177, 0, 255, 0.8);
+}
+
+/* UI Typography & Alignment */
+.gallery-ui-top-left {
+  position: absolute;
+  top: 40px;
+  left: 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.gallery-ui-top-right {
+  position: absolute;
+  top: 40px;
+  right: 40px;
+  text-align: right;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.gallery-ui-bottom-left {
+  position: absolute;
+  bottom: 40px;
+  left: 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  opacity: 0.7;
+}
+.gallery-ui-bottom-right {
+  position: absolute;
+  bottom: 40px;
+  right: 40px;
+  opacity: 0.7;
+}
+
+.warning-text {
+  color: var(--ui-color);
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  font-size: 1.2rem;
+  animation: pulseWarning 2s infinite;
+  text-shadow: 0 0 10px var(--ui-glow);
+}
+
+@keyframes pulseWarning {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+
+.status-bars {
+  display: flex;
+  gap: 5px;
+  margin: 5px 0;
+}
+.status-bars .bar {
+  width: 30px;
+  height: 4px;
+  background: rgba(255, 255, 255, 0.2);
+}
+.status-bars .bar.active {
+  background: var(--ui-color);
+  box-shadow: 0 0 10px var(--ui-glow);
+}
+
+.containment-status, .subject-id, .diagnostic-line, .interaction-hint {
+  font-size: 0.8rem;
+  letter-spacing: 0.1em;
+  opacity: 0.8;
+}
+
+.subject-name {
+  font-family: 'Cinzel', serif;
+  font-size: 2rem;
+  letter-spacing: 0.1em;
+  color: var(--ui-color);
+  text-shadow: 0 0 15px var(--ui-glow);
+}
+
+.subject-class {
+  font-size: 0.9rem;
+  letter-spacing: 0.3em;
+  opacity: 0.6;
+}
+
+/* Center Targeting Brackets */
+.gallery-ui-center-target {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 400px;
+  height: 500px;
+  opacity: 0.3;
+}
+
+.target-corner {
+  position: absolute;
+  width: 30px;
+  height: 30px;
+  border: 2px solid var(--ui-color);
+  box-shadow: 0 0 10px var(--ui-glow), inset 0 0 10px var(--ui-glow);
+}
+.target-corner.top-left { top: 0; left: 0; border-right: none; border-bottom: none; }
+.target-corner.top-right { top: 0; right: 0; border-left: none; border-bottom: none; }
+.target-corner.bottom-left { bottom: 0; left: 0; border-right: none; border-top: none; }
+.target-corner.bottom-right { bottom: 0; right: 0; border-left: none; border-top: none; }
+
+/* Animated Scan Line */
+.scan-line-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  background: var(--ui-color);
+  box-shadow: 0 0 20px var(--ui-glow);
+  opacity: 0.2;
+  animation: scanLine 8s linear infinite;
+}
+
+@keyframes scanLine {
+  0% { transform: translateY(-100vh); }
+  100% { transform: translateY(100vh); }
+}
+
+/* ========================================= */
+/* LORE CHAMBER CINEMATIC UI                 */
+/* ========================================= */
+
+.lore-page-wrapper {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  overflow-y: auto;
+  overflow-x: hidden;
+  background: #000;
+  scrollbar-width: none;
+  z-index: 1; /* Above global background, below header */
+}
+.lore-page-wrapper::-webkit-scrollbar {
+  display: none;
+}
+
+.lore-canvas-container {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.lore-ui-layer {
+  position: relative;
+  z-index: 10;
+  width: 100%;
+}
+
+.scroll-track {
+  height: 1200vh; /* Increased to slow down text speed */
+  width: 100%;
+  pointer-events: none;
+}
+
+.chapters-wrapper {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100vh;
+  pointer-events: none;
+}
+
+.chapter-container {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  padding: 2rem;
+}
+
+.lore-title {
+  font-family: 'Cinzel', serif;
+  font-size: 5rem;
+  letter-spacing: 0.2em;
+  color: #ff2200;
+  text-shadow: 0 0 30px rgba(255, 34, 0, 0.8), 0 0 10px rgba(255, 34, 0, 0.5);
+  margin-bottom: 2rem;
+  font-weight: 700;
+}
+
+.chapter-title {
+  font-family: 'Cinzel', serif;
+  font-size: 3rem;
+  letter-spacing: 0.3em;
+  color: #ffffff;
+  margin-bottom: 3rem;
+  text-shadow: 0 0 15px rgba(255, 255, 255, 0.5);
+}
+
+.lore-text {
+  font-family: 'Cinzel', serif;
+  font-size: 1.5rem;
+  line-height: 2;
+  letter-spacing: 0.1em;
+  color: #dddddd;
+  max-width: 800px;
+  margin: 1rem 0;
+  text-shadow: 0 0 10px rgba(0, 0, 0, 1);
+}
+
+.final-text {
+  font-size: 2rem;
+  color: #aaaaaa;
+}
+
+.glyph-container {
+  display: flex;
+  gap: 2rem;
+  margin-bottom: 3rem;
+  opacity: 0.6;
+}
+
+.glyph {
+  font-size: 3rem;
+  color: #ff2200;
+  text-shadow: 0 0 20px rgba(255, 34, 0, 1);
+  animation: float 4s ease-in-out infinite;
+}
+
+.glyph:nth-child(2) {
+  animation-delay: 1s;
+}
+
+.glyph:nth-child(3) {
+  animation-delay: 2s;
+}
+
+.glitch-text {
+  animation: glitch 0.2s cubic-bezier(.25, .46, .45, .94) both infinite;
+  color: #ff2200;
+  text-shadow: 2px 0 #00e5ff, -2px 0 #ff0000;
+}
+
+.crimson-glow {
+  color: #ff2200;
+  text-shadow: 0 0 40px rgba(255, 34, 0, 1), 0 0 20px rgba(255, 34, 0, 0.8);
+}
+
+.silhouette-flash {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 300px;
+  height: 600px;
+  background: radial-gradient(circle at center, rgba(255,0,0,0.2) 0%, transparent 60%);
+  filter: blur(5px);
+  opacity: 0.1;
+  animation: flicker 3s infinite;
+  z-index: -1;
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-20px); }
+}
+
+@keyframes flicker {
+  0%, 19%, 21%, 23%, 25%, 54%, 56%, 100% { opacity: 0.1; filter: blur(5px); }
+  20%, 24%, 55% { opacity: 0.4; filter: blur(2px); }
+}
+
+/* ========================================= */
+/* ABILITIES CHAMBER CINEMATIC UI            */
+/* ========================================= */
+
+.abilities-wrapper {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  background: #000;
+  z-index: 1;
+}
+
+.abilities-canvas-container {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+
+.abilities-ui-layer {
+  position: relative;
+  z-index: 10;
+  width: 100%;
+  height: 100%;
+  pointer-events: none; /* Let canvas capture mouse */
+  display: flex;
+  justify-content: space-between;
+  padding: 120px 40px 40px 40px;
+  color: #fff;
+  font-family: 'Inter', sans-serif;
+}
+
+.abilities-ui-layer * {
+  pointer-events: auto; /* Re-enable for UI elements */
+}
+
+/* Panel Layouts */
+.abilities-left-panel {
+  width: 350px;
+  display: flex;
+  flex-direction: column;
+  gap: 30px;
+}
+
+.abilities-right-panel {
+  width: 400px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 40px;
+}
+
+.abilities-center-bottom {
+  position: absolute;
+  bottom: 40px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 15px;
+}
+
+/* Typography & Elements */
+.abilities-title {
+  font-family: 'Cinzel', serif;
+  font-size: 1.5rem;
+  letter-spacing: 0.3em;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+.abilities-subtitle {
+  font-size: 0.7rem;
+  letter-spacing: 0.2em;
+  opacity: 0.6;
+  text-transform: uppercase;
+  margin-top: -5px;
+  color: var(--variant-color, #ff2200);
+}
+
+.section-label {
+  font-size: 0.6rem;
+  letter-spacing: 0.3em;
+  opacity: 0.5;
+  margin-bottom: 10px;
+  text-transform: uppercase;
+}
+
+/* Variant Selector */
+.variant-btn {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 15px 20px;
+  background: rgba(10, 10, 10, 0.4);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: #fff;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  position: relative;
+  overflow: hidden;
+  margin-bottom: 10px;
+}
+.variant-btn::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0;
+  width: 2px;
+  height: 100%;
+  background: var(--variant-color, #ff2200);
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.variant-btn:hover {
+  background: rgba(255, 255, 255, 0.05);
+}
+.variant-btn.active {
+  border-color: rgba(var(--variant-rgb), 0.4);
+  box-shadow: inset 0 0 20px rgba(var(--variant-rgb), 0.1);
+}
+.variant-btn.active::before {
+  opacity: 1;
+}
+
+.variant-icon-wrap {
+  width: 40px;
+  height: 40px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.variant-btn-text {
+  text-align: left;
+}
+.variant-name {
+  font-family: 'Cinzel', serif;
+  font-size: 1.1rem;
+  letter-spacing: 0.1em;
+}
+.variant-sub {
+  font-size: 0.7rem;
+  opacity: 0.5;
+  letter-spacing: 0.2em;
+}
+
+/* Abilities List */
+.ability-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 20px;
+  cursor: pointer;
+  transition: all 0.3s;
+  opacity: 0.6;
+}
+.ability-item:hover, .ability-item.active {
+  opacity: 1;
+}
+.ability-icon-wrap {
+  width: 60px;
+  height: 60px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 50%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  position: relative;
+  transition: all 0.3s;
+}
+.ability-item.active .ability-icon-wrap {
+  border-color: var(--variant-color, #ff2200);
+  box-shadow: 0 0 20px rgba(var(--variant-rgb), 0.5), inset 0 0 10px rgba(var(--variant-rgb), 0.3);
+}
+
+.ability-text-wrap {
+  flex: 1;
+}
+.ability-num {
+  font-size: 0.7rem;
+  letter-spacing: 0.2em;
+  opacity: 0.5;
+}
+.ability-name {
+  font-family: 'Cinzel', serif;
+  font-size: 1.2rem;
+  letter-spacing: 0.1em;
+  margin: 5px 0;
+  text-shadow: 0 0 10px rgba(var(--variant-rgb), 0.0);
+  transition: text-shadow 0.3s;
+}
+.ability-item.active .ability-name {
+  color: var(--variant-color, #ff2200);
+  text-shadow: 0 0 15px rgba(var(--variant-rgb), 0.8);
+}
+.ability-desc {
+  font-size: 0.8rem;
+  line-height: 1.5;
+  opacity: 0.7;
+}
+
+/* Dynamic Variant Colors */
+.theme-blood {
+  --variant-color: #ff2200;
+  --variant-rgb: 255, 34, 0;
+}
+.theme-water {
+  --variant-color: #00e5ff;
+  --variant-rgb: 0, 229, 255;
+}
+.theme-lightning {
+  --variant-color: #b100ff;
+  --variant-rgb: 177, 0, 255;
+}
